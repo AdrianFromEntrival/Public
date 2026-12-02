@@ -81,10 +81,9 @@ class HLSVideoPlayer {
     } else if (this.video.canPlayType('application/vnd.apple.mpegurl')) {
       // Native HLS support (Safari)
       this.video.src = this.videoSrc;
-
-      this.video.addEventListener('loadedmetadata', () => {
-        this.play();
-      });
+      // [entrival] preload="none" blocks metadata loading: start playback directly.
+      this.video.preload = 'auto';
+      this.play();
 
       this.video.addEventListener('error', (e) => {
         console.error('Video error:', e);

@@ -47,8 +47,14 @@ def add_stylesheet(html, root):
 
 
 def add_header_mark(html, root):
-    """Put the Entrival bar logo inside the top-bar logo pill."""
-    if 'data-entrival="header"' in html:
+    """
+    Put the Entrival bar logo inside the top-bar logo pill.
+
+    Both logos are wrapped in one .entrival-header-group so the hover effect
+    scales them together (the theme's own effect scales only the Coffee Stain
+    SVG, which would then overlap the Entrival logo).
+    """
+    if 'class="entrival-header-group"' in html:
         return html
     mark = (
         f'<span class="entrival-header-mark" data-entrival="header">'
@@ -56,13 +62,21 @@ def add_header_mark(html, root):
         f'alt="Entrival" width="784" height="800" decoding="async">'
         f'</span>'
     )
+    # Pages branded by an earlier version: drop the old ungrouped mark first.
+    html = re.sub(r'\s*<span class="entrival-header-mark" data-entrival="header"><img[^>]*></span>', "", html, count=1)
+    html = html.replace(" data-entrival-header", "", 1)
+
     # <a ... class="header-logo ..."><span class="logo-wrap relative"><svg/></span></a>
     pattern = re.compile(
-        r'(<a\b[^>]*class="header-logo[^"]*")([^>]*>)(\s*<span class="logo-wrap[^"]*">.*?</span>)',
+        r'(<a\b[^>]*class="header-logo[^"]*")([^>]*>)\s*(<span class="logo-wrap[^"]*">.*?</span>)',
         re.S,
     )
     html, n = pattern.subn(
-        lambda m: m.group(1) + " data-entrival-header" + m.group(2) + m.group(3) + "\n\t\t\t" + mark,
+        lambda m: (
+            m.group(1) + " data-entrival-header" + m.group(2)
+            + '\n\t\t\t<span class="entrival-header-group">'
+            + m.group(3) + "\n\t\t\t" + mark + "</span>"
+        ),
         html,
         count=1,
     )
@@ -147,26 +161,42 @@ def patch_hls_script(docs):
     path = os.path.join(docs, "wp-content/themes/csg/src/js/hls-video.js")
     with open(path, encoding="utf-8") as fh:
         js = fh.read()
-    if "[entrival]" in js:
-        return
-    js = js.replace(
-        "return `/hls2/${this.hlsFolder}/master.m3u8`;",
-        "// [entrival] Sandbox: videos are streamed from the original server.\n"
-        "    return `https://coffeestain.com/hls2/${this.hlsFolder}/master.m3u8`;",
-        1,
-    )
-    # Prefer native HLS (no CORS needed) over hls.js (needs CORS).
-    js = js.replace(
-        "  initVideo() {\n    if (typeof Hls !== 'undefined' && Hls.isSupported()) {",
-        "  initVideo() {\n"
-        "    // [entrival] Native HLS first: it is not subject to CORS.\n"
-        "    const nativeHls = this.video.canPlayType('application/vnd.apple.mpegurl');\n"
-        "    if (!nativeHls && typeof Hls !== 'undefined' && Hls.isSupported()) {",
-        1,
-    )
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(js)
-    print("Patched hls-video.js")
+    patches = [
+        (
+            "return `/hls2/${this.hlsFolder}/master.m3u8`;",
+            "// [entrival] Sandbox: videos are streamed from the original server.\n"
+            "    return `https://coffeestain.com/hls2/${this.hlsFolder}/master.m3u8`;",
+        ),
+        # Prefer native HLS (no CORS needed) over hls.js (needs CORS).
+        (
+            "  initVideo() {\n    if (typeof Hls !== 'undefined' && Hls.isSupported()) {",
+            "  initVideo() {\n"
+            "    // [entrival] Native HLS first: it is not subject to CORS.\n"
+            "    const nativeHls = this.video.canPlayType('application/vnd.apple.mpegurl');\n"
+            "    if (!nativeHls && typeof Hls !== 'undefined' && Hls.isSupported()) {",
+        ),
+        # The <video> tags use preload="none", so 'loadedmetadata' never fires
+        # on its own in the native path. Start playback explicitly instead.
+        (
+            "      this.video.src = this.videoSrc;\n\n"
+            "      this.video.addEventListener('loadedmetadata', () => {\n"
+            "        this.play();\n"
+            "      });\n",
+            "      this.video.src = this.videoSrc;\n"
+            "      // [entrival] preload=\"none\" blocks metadata loading: start playback directly.\n"
+            "      this.video.preload = 'auto';\n"
+            "      this.play();\n",
+        ),
+    ]
+    changed = False
+    for old, new in patches:
+        if old in js:
+            js = js.replace(old, new, 1)
+            changed = True
+    if changed:
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(js)
+        print("Patched hls-video.js")
 
 
 def main():

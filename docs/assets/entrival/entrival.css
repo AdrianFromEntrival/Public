@@ -26,16 +26,26 @@
 /* ---------------------------------------------------------------------
  * Top bar: Coffee Stain logo + Entrival logo side by side
  * ------------------------------------------------------------------- */
-.header-logo[data-entrival-header] {
+.entrival-header-group {
   display: flex;
   align-items: center;
   gap: 0.25rem;
+  transition: transform 0.2s;
+  transform-origin: center;
+}
+
+/* Scale both logos together instead of only the Coffee Stain SVG */
+.header-logo[data-entrival-header]:hover svg {
+  transform: none;
+}
+
+.header-logo[data-entrival-header]:hover .entrival-header-group {
+  transform: scale(1.05);
 }
 
 .entrival-header-mark {
   display: block;
   flex-shrink: 0;
-  transition: transform 0.2s;
 }
 
 .entrival-header-mark img {
@@ -43,10 +53,6 @@
   /* Same height as the Coffee Stain logo (.header-logo svg) */
   height: 5.43069rem;
   width: auto;
-}
-
-.header-logo:hover .entrival-header-mark {
-  transform: scale(1.05);
 }
 
 /* ---------------------------------------------------------------------
