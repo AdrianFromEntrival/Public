@@ -1,0 +1,108 @@
+/*
+ * Entrival branding layer for the Coffee Stain sandbox.
+ *
+ * This stylesheet is loaded on every page after the original theme CSS
+ * (it is injected by tools/brand.py). All sandbox-specific styling lives
+ * here so the mirrored theme files stay untouched.
+ *
+ * Components:
+ *   .entrival-header-mark    Entrival logo next to the Coffee Stain logo in the top bar
+ *   .entrival-footer-mark    Golden Division logo in the footer
+ *   .entrival-part-of        "Part of Entrival" badge (ready to use, not placed yet)
+ *
+ * "Part of Entrival" badge markup (paths are relative to the page):
+ *
+ *   <a class="entrival-part-of" data-entrival="part-of">
+ *     <span class="entrival-part-of__label">Part of</span>
+ *     <img class="entrival-part-of__logo"
+ *          src="<rel>/assets/entrival/entrival-network-group-light.webp"
+ *          alt="Entrival Network Group" width="747" height="800">
+ *   </a>
+ *
+ *   Add the modifier .entrival-part-of--on-light on light backgrounds and
+ *   use entrival-network-group.webp (dark lettering) as the image.
+ */
+
+/* ---------------------------------------------------------------------
+ * Top bar: Coffee Stain logo + Entrival logo side by side
+ * ------------------------------------------------------------------- */
+.header-logo[data-entrival-header] {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.entrival-header-mark {
+  display: block;
+  flex-shrink: 0;
+  transition: transform 0.2s;
+}
+
+.entrival-header-mark img {
+  display: block;
+  /* Same height as the Coffee Stain logo (.header-logo svg) */
+  height: 5.43069rem;
+  width: auto;
+}
+
+.header-logo:hover .entrival-header-mark {
+  transform: scale(1.05);
+}
+
+/* ---------------------------------------------------------------------
+ * Footer: Golden Division logo
+ * ------------------------------------------------------------------- */
+.entrival-footer-mark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.entrival-footer-mark img {
+  display: block;
+  /* Matches the footer Coffee Stain logo height (footer .logo-inner svg) */
+  height: 5.8125rem;
+  width: auto;
+}
+
+/* ---------------------------------------------------------------------
+ * "Part of Entrival" badge
+ * ------------------------------------------------------------------- */
+.entrival-part-of {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.9rem 0.4rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(30, 30, 32, 0.75);
+  color: #fffcf1;
+  text-decoration: none;
+  line-height: 1;
+  backdrop-filter: blur(6px);
+}
+
+.entrival-part-of__label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.entrival-part-of__logo {
+  display: block;
+  height: 2.5rem;
+  width: auto;
+}
+
+.entrival-part-of--on-light {
+  background: rgba(255, 252, 241, 0.85);
+  color: #18181a;
+}
+
+/* ---------------------------------------------------------------------
+ * Small screens
+ * ------------------------------------------------------------------- */
+@media (max-width: 767px) {
+  .entrival-footer-mark img {
+    height: 4.5rem;
+  }
+}
